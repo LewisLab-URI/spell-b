@@ -1,7 +1,15 @@
 # SPELL-B: data-based starting biomass and landings for Ecopath models
 
 ## Pick up here
-7 Dec 2026: Project set up. Next: build the biomass source map for the Buzzards Bay v3 groups (Stage 1), then the in-reach calculations (eelgrass, phytoplankton, landings area test) before the SMAST talk on 9 Dec. Waiting on: Kris to talk with Scott Spillias about the name "SPELL-B" and credit; Kris to download Baywatchers data in a browser (the WHOI archive blocks scripts).
+7 Dec 2026: First working version for Buzzards Bay. `output/status/buzzards-bay_status.html` is built from
+R/01-04 plus `python/extract_ai_decisions.py`; an independent usability review was run and its main
+findings fixed (draft-email view with recipient and subject, "I checked this contact" column saved in the
+browser and exported, tier key, biomass status separate from evidence tier, pounds-to-tonnes step in
+landings, actions on every check, keyboard tabs). Source map and contacts came from three research
+agents on 7 Dec; mass.gov pages were not opened by them, so DMF and MassWildlife rows need a person.
+Next: eelgrass biomass per m2 (Costa 1988, open in a browser); Baywatchers download (Kris, browser);
+fleet structure (Kris: gear, species or hybrid); length-weight route in 02_biomass.R once any count
+and length data arrive. Ask before pushing.
 
 ## What this is
 A companion to SPELL (Scott Spillias's AI-EwE-Diets), which builds the structure of an Ecopath food web from a paragraph. SPELL-B takes SPELL's group list and study area and works out, for each group, where a starting biomass can come from, how to request data that are not public, and how each value is calculated in g/m2 wet weight (numerically equal to t/km2). It does the same for fisheries landings, as biomass removed per year. Rule: the AI finds, converts and documents; it never invents a biomass value. First test system: Buzzards Bay, Massachusetts. Lead: Kris Lewis.

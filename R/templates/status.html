@@ -102,6 +102,12 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color
 .bar .track{height:12px;background:var(--water-soft);border-radius:6px;overflow:hidden}.bar .fill{height:100%;background:var(--water)}
 .empty{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--ink2);background:var(--panel)}
 .small{font-size:.82rem;color:var(--ink2)}
+.tierhelp{margin:.4rem 0 .2rem;max-width:80ch}.tierhelp summary{cursor:pointer;color:var(--water);font-weight:600}.tierhelp dl{display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1rem;margin:.6rem 0}.tierhelp dt{font-weight:600;white-space:nowrap}.tierhelp dd{margin:0}
+.chip.partial{outline:2px dashed var(--ink2);outline-offset:1px}
+.modal{position:fixed;inset:5vh 50% auto auto;transform:translateX(50%);width:min(760px,94vw);max-height:90vh;overflow:auto;background:#fff;border-radius:10px;box-shadow:0 20px 60px rgba(29,43,51,.35);padding:22px 24px;z-index:60}
+.modal .kv{margin:.5rem 0}.modal textarea{width:100%;min-height:300px;font:inherit;font-size:.92rem;line-height:1.45;border:1px solid var(--line);border-radius:6px;padding:10px}
+.verify{display:flex;flex-direction:column;gap:6px;min-width:190px}.verify label{display:flex;gap:6px;align-items:center;font-weight:600}.verify textarea{min-height:44px}
+.action{margin:.4rem 0 0;padding:.5rem .7rem;border-left:3px solid var(--fix);background:#FBF1EB}
 @media (max-width:720px){header.top,main,nav.tabs .inner{padding-left:16px;padding-right:16px}.ladder{padding-left:48px}.kv{grid-template-columns:1fr}.bar{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:no-preference){aside.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
 @media print{nav.tabs,.tools,.legend,.close,.scrim{display:none}section[hidden]{display:block}aside.drawer{position:static;box-shadow:none;width:auto}body{background:#fff}}
@@ -113,6 +119,7 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color
   <p class="lede" id="lede"></p>
   <div class="tierbar" id="tierbar" aria-hidden="true"></div>
   <div class="legend" id="legend" role="group" aria-label="Show or hide evidence tiers"></div>
+  <details class="tierhelp"><summary>What the colors mean</summary><dl id="tierhelp"></dl><p class="small">The color says what evidence exists. A dashed outline means a biomass calculation has started but has no value yet; a group gets a number only when every step has a source.</p></details>
   <div class="meta" id="meta"></div>
 </header>
 <nav class="tabs" aria-label="Sections"><div class="inner" role="tablist" id="tabs"></div></nav>
@@ -125,8 +132,8 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color
   </section>
   <section id="p-requests" role="tabpanel" aria-labelledby="tab-requests" hidden>
     <h2>Data requests</h2>
-    <p class="help">Who holds the data that are not public, what to ask for, and who to ask. Names and emails come only from public official pages; check each one before you write. Your notes in the last column are kept in this browser only.</p>
-    <div class="tools"><input type="search" id="rq" placeholder="Filter by office, data or name" aria-label="Filter requests"><button class="btn" id="dlcontacts">Download contacts (CSV)</button></div>
+    <p class="help">Who holds the data that are not public, what to ask for, and who to ask. Names and emails come only from public official pages; check each one before you write. Open a draft to see the recipient, subject and text before you send it. Your checks are saved in this browser and included in the CSV download.</p>
+    <div class="tools"><input type="search" id="rq" placeholder="Filter by office, data or name" aria-label="Filter requests"><label class="small"><input type="checkbox" id="unver"> Show only offices I have not checked</label><button class="btn" id="dlcontacts">Download contacts with my checks (CSV)</button></div>
     <div class="tablewrap"><table id="ctable"></table></div>
   </section>
   <section id="p-landings" role="tabpanel" aria-labelledby="tab-landings" hidden>
@@ -138,7 +145,7 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color
     <h2>How the model was built</h2>
     <p class="help">Every decision that shaped the model, who made it, and the evidence. Decisions by the SPELL AI show the model's stated reasoning, which is what it wrote about its choice, not proof of why it chose.</p>
     <div class="versions" id="versions"></div>
-    <div class="tools"><select id="whof" aria-label="Filter by who decided"><option value="">Everyone</option><option value="kris">Kris</option><option value="claude">Claude (operator)</option><option value="ai">SPELL AI</option></select><select id="statf" aria-label="Filter by status"><option value="">Any status</option><option value="effect">In effect</option><option value="revers">Reversed or corrected</option></select></div>
+    <div class="tools"><select id="whof" aria-label="Filter by who decided"><option value="">Everyone</option><option value="kris">Kris</option><option value="claude">Claude (operator)</option><option value="ai">SPELL AI</option></select><select id="statf" aria-label="Filter by status"><option value="">Any status</option><option value="effect">In effect</option><option value="revers">Reversed or corrected</option></select><select id="ovf" aria-label="Filter by kind"><option value="">All decisions</option><option value="o">Only changes a person made to the AI's output</option></select></div>
     <div id="dlist"></div>
   </section>
   <section id="p-checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
@@ -149,7 +156,7 @@ blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color
   <section id="p-table" role="tabpanel" aria-labelledby="tab-table" hidden>
     <h2>All groups</h2>
     <p class="help">The same information as the food web view, as a table you can sort and export for Ecopath.</p>
-    <div class="tools"><button class="btn primary" id="dlgroups">Download biomass table (CSV)</button></div>
+    <div class="tools"><button class="btn primary" id="dlgroups">Download group table (CSV)</button><span class="small">One row per group: evidence, biomass status and value (g/m² wet weight), the AI's P/B and Q/B (per year, unverified), source and next step.</span></div>
     <div class="tablewrap"><table id="gtable"></table></div>
   </section>
 </main>
@@ -168,6 +175,7 @@ const whoClass = w => /kris/i.test(w)?'kris':(/spell ai/i.test(w)?'ai':'claude')
 // header
 $('#sysname').textContent = D.system.name;
 $('#lede').textContent = D.system.lede;
+$('#tierhelp').innerHTML = (D.system.tier_help||[]).map(([k,n,d])=>`<dt><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:${TIERS[k].col}"></span>${esc(k)}: ${esc(n)}</dt><dd>${esc(d)}</dd>`).join('');
 $('#meta').textContent = D.system.meta;
 const counts = {A:0,B:0,C:0,D:0}; D.groups.forEach(g=>counts[g.tier]=(counts[g.tier]||0)+1);
 $('#tierbar').innerHTML = Object.keys(TIERS).map(t=>`<span style="flex:${counts[t]||0};background:${TIERS[t].col}"></span>`).join('');
@@ -175,10 +183,13 @@ $('#legend').innerHTML = Object.keys(TIERS).map(t=>`<button type="button" aria-p
 $('#legend').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; shown[t]=!shown[t]; b.setAttribute('aria-pressed',shown[t]); drawLadder();});
 
 // tabs
-const TABS=[['web','Food web',D.groups.length],['requests','Data requests',D.contacts.length],['landings','Landings',null],['built','How it was built',D.decisions.length],['checks','Checks',D.checks.filter(c=>!c.pass).length+' to look at'],['table','All groups',null]];
+const nIn = D.groups.filter(g=>g.tl!=null).length;
+const TABS=[['web','Food web',nIn+(D.groups.length>nIn?` + ${D.groups.length-nIn} not in model`:'')],['requests','Data requests',D.contacts.length],['landings','Landings',null],['built','How it was built',D.decisions.length],['checks','Checks',D.checks.filter(c=>!c.pass).length+' to look at'],['table','All groups',null]];
 $('#tabs').innerHTML = TABS.map(([id,l,c],i)=>`<button role="tab" id="tab-${id}" aria-controls="p-${id}" aria-selected="${i===0}">${l}${c!=null?`<span class="count">${c}</span>`:''}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; show(b.id.slice(4));});
-function show(id){ TABS.forEach(([t])=>{$('#p-'+t).hidden = t!==id; $('#tab-'+t).setAttribute('aria-selected', t===id);}); history.replaceState(null,'','#'+id); window.scrollTo(0,0); }
+$('#tabs').addEventListener('keydown',e=>{ if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return; const ids=TABS.map(t=>t[0]); const cur=ids.indexOf(document.activeElement.id.slice(4)); if(cur<0) return; e.preventDefault();
+  const n = e.key==='Home'?0 : e.key==='End'?ids.length-1 : (cur+(e.key==='ArrowRight'?1:-1)+ids.length)%ids.length; show(ids[n]); $('#tab-'+ids[n]).focus(); });
+function show(id){ TABS.forEach(([t])=>{$('#p-'+t).hidden = t!==id; $('#tab-'+t).setAttribute('aria-selected', t===id); $('#tab-'+t).tabIndex = t===id?0:-1;}); history.replaceState(null,'','#'+id); window.scrollTo(0,0); }
 if(location.hash && TABS.some(t=>'#'+t[0]===location.hash)) show(location.hash.slice(1));
 const GH = decodeURIComponent(location.hash).match(/^#group=(.+?)(?:&tab=(\w+))?$/);
 
@@ -194,8 +205,8 @@ function drawLadder(){
     r.innerHTML = `<span class="tl" title="${k==='n/a'?'Not in the Ecopath model: no species or no parameters':'Trophic level, rounded to 0.5'}">${k==='n/a'?'Not in model':'TL '+k}</span>` + bins[k].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>{
       const match = !q || g.name.toLowerCase().includes(q) || (g.species||[]).some(s=>s.toLowerCase().includes(q));
       if(match && shown[g.tier]) hits++;
-      const cls = ['chip', g.corrected?'fix':'', g.flags&&g.flags.length?'flag':'', (!shown[g.tier]||!match)?'dim':''].join(' ');
-      return `<button class="${cls}" data-g="${esc(g.name)}" aria-label="${esc(g.name)}, ${TIERS[g.tier].name}${g.corrected?', changed by a person':''}"><span class="dot" style="background:${TIERS[g.tier].col}"></span>${esc(g.name)}</button>`;
+      const cls = ['chip', g.corrected?'fix':'', g.flags&&g.flags.length?'flag':'', g.status==='Calculation started'?'partial':'', (!shown[g.tier]||!match)?'dim':''].join(' ');
+      return `<button class="${cls}" data-g="${esc(g.name)}" aria-label="${esc(g.name)}, ${TIERS[g.tier].name}, biomass: ${esc(g.status)}${g.corrected?', changed by a person':''}${g.flags&&g.flags.length?`, ${g.flags.length} check${g.flags.length>1?'s':''} need attention`:''}"><span class="dot" style="background:${TIERS[g.tier].col}"></span>${esc(g.name)}</button>`;
     }).join('');
     lad.appendChild(r);
   });
@@ -214,7 +225,7 @@ function openGroup(name, tab='biomass'){
   const root=$('#drawerroot');
   root.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
    <header><button class="btn close" data-close>Close</button><h2 id="dtitle">${esc(g.name)}</h2>
-   <div class="sub"><span class="tier"><span class="sw" style="background:${TIERS[g.tier].col}"></span>${TIERS[g.tier].name}</span> · ${g.n_species} species · trophic level ${fmt(g.tl,1)}${g.corrected?' · <span style="color:var(--fix);font-weight:700">changed by a person</span>':''}</div>
+   <div class="sub"><span class="tier"><span class="sw" style="background:${TIERS[g.tier].col}"></span>${TIERS[g.tier].name}</span> · Biomass: ${esc(g.status)} · ${g.n_species} species · trophic level ${fmt(g.tl,1)}${g.corrected?' · <span style="color:var(--fix);font-weight:700">changed by a person</span>':''}</div>
    <div class="dtabs" role="tablist">${[['biomass','Biomass'],['built','How it was built'],['diet','Diet'],['params','Parameters']].map(([k,l])=>`<button role="tab" data-dt="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div></header>
    <div class="dbody" id="dbody"></div></aside>`;
   const body=$('#dbody');
@@ -266,30 +277,44 @@ function decCard(d){
    <dl class="kv"><dt>Options</dt><dd>${esc(d.options)}</dd><dt>Reason</dt><dd>${esc(d.reason)}</dd><dt>Evidence</dt><dd>${link(d.evidence)}</dd><dt>Effect</dt><dd>${esc(d.effect)}</dd></dl></div>`;
 }
 $('#versions').innerHTML = D.versions.map(v=>`<div class="ver ${v.outcome==='current'?'current':''}"><div class="vid">${esc(v.id)}</div><div class="small">${esc(v.when)}</div><p>${esc(v.summary)}</p><div class="${v.outcome==='failed'?'warn':v.outcome==='current'?'ok':'small'}">${esc(v.outcome)}</div></div>`).join('');
-function drawDecisions(){ const w=$('#whof').value, s=$('#statf').value;
-  const list=D.decisions.filter(d=>(!w||whoClass(d.decided_by)===w)&&(!s||(s==='effect'?/in effect/i.test(d.status):/revers|correct/i.test(d.status))));
+function drawDecisions(){ const w=$('#whof').value, s=$('#statf').value, o=$('#ovf').value;
+  const list=D.decisions.filter(d=>(!w||whoClass(d.decided_by)===w)&&(!s||(s==='effect'?/in effect/i.test(d.status):/revers|correct/i.test(d.status)))&&(!o||d.override||/corrected by/i.test(d.status)));
   $('#dlist').innerHTML = list.length? list.map(d=>decCard(d)+((d.groups||[]).length?`<div class="small" style="margin:-4px 0 12px 4px">Groups: ${d.groups.map(n=>`<a href="#" data-open="${esc(n)}">${esc(n)}</a>`).join(', ')}</div>`:'')).join('') : '<div class="empty">No decisions match these filters.</div>'; }
-$('#whof').addEventListener('change',drawDecisions); $('#statf').addEventListener('change',drawDecisions); drawDecisions();
+$('#whof').addEventListener('change',drawDecisions); $('#ovf').addEventListener('change',drawDecisions); $('#statf').addEventListener('change',drawDecisions); drawDecisions();
 document.addEventListener('click',e=>{const a=e.target.closest('[data-open]'); if(a){e.preventDefault(); openGroup(a.dataset.open,'built');}});
 
 // checks
-$('#clist').innerHTML = D.checks.map(c=>`<div class="card"><div class="head"><span class="title">${esc(c.name)}</span><span class="${c.pass?'ok':'warn'}">${c.pass?'Passed':'Look at this'}</span></div><p>${esc(c.detail)}</p>${(c.groups||[]).length?`<div class="small">${c.groups.map(n=>`<a href="#" data-open="${esc(n)}">${esc(n)}</a>`).join(', ')}</div>`:''}</div>`).join('');
+$('#clist').innerHTML = D.checks.map(c=>`<div class="card"><div class="head"><span class="title">${esc(c.name)}</span><span class="${c.pass?'ok':'warn'}">${c.pass?'Passed':'Look at this'}</span></div><p>${esc(c.detail)}</p>${c.action?`<p class="action"><strong>What to do:</strong> ${esc(c.action)}</p>`:''}${(c.groups||[]).length?`<div class="small">${c.groups.map(n=>`<a href="#" data-open="${esc(n)}">${esc(n)}</a>`).join(', ')}</div>`:''}</div>`).join('');
 
 // contacts
 const CK='spellb-checks-'+D.system.id; const notes=JSON.parse(localStorage.getItem(CK)||'{}');
-function drawContacts(){ const q=$('#rq').value.toLowerCase();
-  const rows=D.contacts.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
-  $('#ctable').innerHTML = `<thead><tr><th>Office and program</th><th>What to ask for</th><th>How to ask</th><th>Shared email</th><th>Named person</th><th>Confidence</th><th>Draft email</th><th>Your check</th></tr></thead><tbody>`+
-  rows.map(c=>{const k=c.office_id+'|'+c.office; const conf=(c.person_confidence||'').toLowerCase();
-    return `<tr><td><strong>${esc(c.office)}</strong><div class="small">${esc(c.program)}</div><div class="small">Public data: ${esc(c.data_public)}</div></td><td>${esc(c.what_to_request)}</td><td>${link(c.request_route)}</td>
-    <td>${c.shared_email?`<a href="mailto:${esc(c.shared_email)}">${esc(c.shared_email)}</a><div class="small">${link(c.shared_email_source_url)}</div>`:'—'}</td>
+const keyOf=c=>c.office_id+'|'+c.office;
+const chk=k=>{ const v=notes[k]; return typeof v==='string'? {ok:false,date:'',note:v} : (v||{ok:false,date:'',note:''}); };
+const saveChk=(k,v)=>{ notes[k]=v; localStorage.setItem(CK,JSON.stringify(notes)); };
+function drawContacts(){ const q=$('#rq').value.toLowerCase(), u=$('#unver').checked;
+  const rows=D.contacts.filter(c=>(!q||JSON.stringify(c).toLowerCase().includes(q))&&(!u||!chk(keyOf(c)).ok));
+  $('#ctable').innerHTML = `<thead><tr><th>Office and program</th><th>Draft request</th><th>Named person</th><th>Confidence</th><th>Shared email</th><th>What to ask for</th><th>How to ask</th><th>My check</th></tr></thead><tbody>`+
+  rows.map(c=>{const k=keyOf(c); const conf=(c.person_confidence||'').toLowerCase(); const v=chk(k);
+    return `<tr><td><strong>${esc(c.office)}</strong><div class="small">${esc(c.program)}</div><div class="small">Public data: ${esc(c.data_public)}</div></td>
+    <td>${c.draft_email?`<button class="btn primary" data-draft="${esc(k)}">Open draft</button>`:'—'}</td>
     <td>${c.named_person?`${esc(c.named_person)}<div class="small">${esc(c.person_title)}</div><div class="small">${link(c.person_source_url)}</div>`:'—'}</td>
     <td><span class="conf-${conf.split(/[^a-z]/)[0]}">${esc(c.person_confidence||'—')}</span><div class="small">${esc(c.person_confidence_reason)}</div></td>
-    <td>${c.draft_email?`<button class="btn" data-copy="${esc(k)}">Copy email</button>`:'—'}</td>
-    <td><textarea class="check" data-k="${esc(k)}" aria-label="Your check for ${esc(c.office)}">${esc(notes[k]||'')}</textarea></td></tr>`}).join('')+'</tbody>'; }
-$('#rq').addEventListener('input',drawContacts); drawContacts();
-$('#ctable').addEventListener('input',e=>{const t=e.target.closest('textarea'); if(t){notes[t.dataset.k]=t.value; localStorage.setItem(CK,JSON.stringify(notes));}});
-$('#ctable').addEventListener('click',e=>{const b=e.target.closest('[data-copy]'); if(!b) return; const c=D.contacts.find(x=>x.office_id+'|'+x.office===b.dataset.copy); navigator.clipboard.writeText(c.draft_email).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy email',1500);});});
+    <td>${c.shared_email?`<a href="mailto:${esc(c.shared_email)}">${esc(c.shared_email)}</a><div class="small">${link(c.shared_email_source_url)}</div>`:'—'}</td>
+    <td>${esc(c.what_to_request)}</td><td>${link(c.request_route)}</td>
+    <td><div class="verify"><label><input type="checkbox" data-ok="${esc(k)}" ${v.ok?'checked':''}> I checked this contact</label><span class="small">${v.ok&&v.date?'Checked '+esc(v.date):''}</span><textarea data-note="${esc(k)}" aria-label="My note for ${esc(c.office)}" placeholder="Note (e.g. phoned, confirmed email)">${esc(v.note)}</textarea></div></td></tr>`}).join('')+'</tbody>'; }
+$('#rq').addEventListener('input',drawContacts); $('#unver').addEventListener('change',drawContacts); drawContacts();
+$('#ctable').addEventListener('change',e=>{const b=e.target.closest('[data-ok]'); if(!b) return; const v=chk(b.dataset.ok); v.ok=b.checked; v.date=b.checked?new Date().toISOString().slice(0,10):''; saveChk(b.dataset.ok,v); drawContacts();});
+$('#ctable').addEventListener('input',e=>{const t=e.target.closest('[data-note]'); if(!t) return; const v=chk(t.dataset.note); v.note=t.value; saveChk(t.dataset.note,v);});
+function openDraft(c){ lastFocus=document.activeElement; const to=c.to&&c.to!=='(see request route)'?c.to:'';
+  $('#drawerroot').innerHTML=`<div class="scrim" data-close></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle"><button class="btn close" data-close style="float:right">Close</button><h2 id="mtitle">Draft request: ${esc(c.office)}</h2>
+   <p class="small">A draft only. Read and edit it before you send it; nothing is sent from this page.</p>
+   <dl class="kv"><dt>To</dt><dd>${to?esc(to):'No email found. '+link(c.request_route)}</dd>${c.named_person?`<dt>For</dt><dd>${esc(c.named_person)}, ${esc(c.person_title)} (${esc(c.person_confidence||'confidence not rated')})</dd>`:''}<dt>Subject</dt><dd>${esc(c.subject||'')}</dd></dl>
+   <textarea id="mbody" aria-label="Email text">${esc(c.draft_email)}</textarea>
+   <div class="tools"><button class="btn primary" id="mcopy">Copy text</button>${to?`<a class="btn" href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(c.subject||'')}&body=${encodeURIComponent(c.draft_email)}">Open in my email app</a>`:''}</div></div>`;
+  $('#mcopy').addEventListener('click',()=>navigator.clipboard.writeText(`To: ${to}\nSubject: ${c.subject||''}\n\n`+$('#mbody').value).then(()=>{$('#mcopy').textContent='Copied';setTimeout(()=>$('#mcopy').textContent='Copy text',1500);}));
+  $('#drawerroot').addEventListener('click',e=>{ if(e.target.closest('[data-close]')) closeDrawer(); },{once:false});
+  $('#drawerroot .close').focus(); }
+$('#ctable').addEventListener('click',e=>{const b=e.target.closest('[data-draft]'); if(!b) return; openDraft(D.contacts.find(x=>keyOf(x)===b.dataset.draft));});
 
 // landings
 (function(){ const L=D.landings; $('#landhelp').textContent=L.help;
@@ -301,16 +326,18 @@ $('#ctable').addEventListener('click',e=>{const b=e.target.closest('[data-copy]'
   $('#landbody').innerHTML=h; })();
 
 // all groups table + CSV
-const cols=[['name','Group'],['tier','Tier'],['tl','Trophic level'],['n_species','Species'],['biomass_g_m2','Biomass (g/m² ww)'],['years','Years'],['source','Recommended source'],['next_step','Next step']];
-const rowsG=D.groups.map(g=>({name:g.name,tier:g.tier,tl:g.tl,n_species:g.n_species,biomass_g_m2:g.biomass?.value,years:g.biomass?.years||'',source:(g.sources&&g.sources[0])?g.sources[0].source_name:'',next_step:g.next_step||''}));
+const cols=[['name','Group'],['tier','Evidence'],['status','Biomass status'],['tl','Trophic level'],['n_species','Species'],['biomass_g_m2','Biomass (g/m² ww)'],['years','Years'],['source','Recommended source'],['next_step','Next step']];
+const rowsG=D.groups.map(g=>({name:g.name,tier:g.tier,status:g.status,tl:g.tl,n_species:g.n_species,biomass_g_m2:g.biomass?.value,years:g.biomass?.years||'',source:(g.sources&&g.sources[0])?g.sources[0].source_name:'',next_step:g.next_step||'',pb:g.params?.pb_per_year,qb:g.params?.qb_per_year,flags:(g.flags||[]).join('; '),corrected:g.corrected?'yes':''}));
 let sortk='tl',sortd=-1;
 function drawG(){ const r=[...rowsG].sort((a,b)=>{const x=a[sortk],y=b[sortk]; return (x==null)-(y==null) || (x>y?1:x<y?-1:0)*sortd;});
-  $('#gtable').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th><button class="btn" style="border:0;padding:0;background:none;color:inherit" data-k="${k}" aria-label="Sort by ${l}">${l}${sortk===k?(sortd>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr><td><a href="#" data-open="${esc(x.name)}">${esc(x.name)}</a></td><td><span class="tier"><span class="sw" style="background:${TIERS[x.tier].col}"></span>${x.tier}</span></td><td class="num">${fmt(x.tl,2)}</td><td class="num">${x.n_species}</td><td class="num">${fmt(x.biomass_g_m2,3)}</td><td>${esc(x.years)}</td><td>${esc(x.source)}</td><td>${esc(x.next_step)}</td></tr>`).join('')}</tbody>`; }
+  $('#gtable').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th><button class="btn" style="border:0;padding:0;background:none;color:inherit" data-k="${k}" aria-label="Sort by ${l}">${l}${sortk===k?(sortd>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr><td><a href="#" data-open="${esc(x.name)}">${esc(x.name)}</a></td><td><span class="tier"><span class="sw" style="background:${TIERS[x.tier].col}"></span>${x.tier}: ${TIERS[x.tier].name}</span></td><td>${esc(x.status)}</td><td class="num">${fmt(x.tl,2)}</td><td class="num">${x.n_species}</td><td class="num">${fmt(x.biomass_g_m2,3)}</td><td>${esc(x.years)}</td><td>${esc(x.source)}</td><td>${esc(x.next_step)}</td></tr>`).join('')}</tbody>`; }
 $('#gtable').addEventListener('click',e=>{const b=e.target.closest('[data-k]'); if(!b) return; const k=b.dataset.k; sortd = sortk===k? -sortd : 1; sortk=k; drawG();}); drawG();
 function csv(rows,keys){ return [keys.join(',')].concat(rows.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','))).join('\n'); }
 function dl(name,text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'})); a.download=name; a.click(); }
-$('#dlgroups').addEventListener('click',()=>dl(D.system.id+'_biomass.csv',csv(rowsG,cols.map(c=>c[0]))));
-$('#dlcontacts').addEventListener('click',()=>dl(D.system.id+'_contacts.csv',csv(D.contacts,Object.keys(D.contacts[0]||{}))));
+// CSV columns carry units in their names
+const gcsv=[['name','group'],['tier','evidence_tier'],['status','biomass_status'],['tl','trophic_level'],['n_species','n_species'],['biomass_g_m2','biomass_g_m2_wet'],['years','biomass_years'],['pb','pb_per_year_AI_estimate'],['qb','qb_per_year_AI_estimate'],['source','recommended_source'],['next_step','next_step'],['flags','checks_needing_attention'],['corrected','changed_by_a_person']];
+$('#dlgroups').addEventListener('click',()=>dl(D.system.id+'_groups.csv',csv(rowsG.map(r=>Object.fromEntries(gcsv.map(([k,n])=>[n,r[k]]))),gcsv.map(c=>c[1]))));
+$('#dlcontacts').addEventListener('click',()=>{ const rows=D.contacts.map(c=>{const v=chk(keyOf(c)); const {draft_email,...rest}=c; return {...rest,my_check:v.ok?'yes':'',my_check_date:v.date,my_note:v.note};}); dl(D.system.id+'_contacts.csv',csv(rows,Object.keys(rows[0]||{}))); });
 if(GH) openGroup(GH[1], GH[2]||'biomass');
 </script>
 </body>

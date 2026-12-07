@@ -3,7 +3,7 @@
 # for the study area, and the eelgrass bed area inside the study area.
 #
 # Inputs (all in systems/buzzards-bay/data/raw/, read-only):
-#   study_area/buzzards_bay_study_area.geojson   Buzzards Bay NEP boundary (650.3 km2)
+#   study_area/buzzards_bay_study_area.geojson   Buzzards Bay NEP boundary (650.2 km2 in EPSG:5070)
 #   noaa_stat_areas/Statistical_Areas_2010.shp   NOAA NEFSC fishing statistical areas
 #     (https://www.fisheries.noaa.gov/resource/map/greater-atlantic-region-statistical-areas)
 #   noaa_stat_areas/final_mass_inshore_stat.shp  Massachusetts inshore statistical areas (same download)
