@@ -7,7 +7,7 @@ findings fixed (draft-email view with recipient and subject, "I checked this con
 browser and exported, tier key, biomass status separate from evidence tier, pounds-to-tonnes step in
 landings, actions on every check, keyboard tabs). Source map and contacts came from three research
 agents on 7 Dec; mass.gov pages were not opened by them, so DMF and MassWildlife rows need a person.
-Next: eelgrass biomass per m2 (Costa 1988, open in a browser); Baywatchers download (Kris, browser);
+Next (after the 9 Dec talk): the time-window layer (see decisions log, 7 Dec base period). Eelgrass: Costa 1988 bed biomass added (1984-85); Costa also maps 1980s eelgrass area, usable for an 1980s base period; Baywatchers download (Kris, browser);
 build the hybrid fleet table for the landings request; length-weight route in 02_biomass.R once any count
 and length data arrive. Pushed to GitHub 7 Dec; ask before each push.
 
@@ -40,7 +40,8 @@ To be written once the first scripts exist.
 ## Decisions log
 - 7 Dec 2026: Started as a companion to SPELL. Working name SPELL-B pending Scott's agreement.
 - 7 Dec 2026: R for every calculation Kris checks; Python only for the search agent.
-- 7 Dec 2026: Biomass in g/m2 wet weight, recent multi-year mean, years shown per value.
+- 7 Dec 2026: Biomass in g/m2 wet weight, years shown per value. (The earlier 'recent multi-year mean' is replaced by the base-period rule below.)
+- 7 Dec 2026: Base period (Kris): every source must line up in time with one base period; values from other years are flagged, not silently mixed. Base period = a 3-year mean. Candidate periods are scored by coverage; a period qualifies only if every fleet has landings in it; among qualifying periods, pick the earliest whose biomass coverage reaches 80% of the best period's. Goal: go as far back as the data allow. To build: structured start/end years per source, a coverage grid, a Time window tab on the status page.
 - 7 Dec 2026: Fleets are hybrid (Kris): mostly by gear; named for the target species where one fishery dominates a gear (lobster pot, quahog and shellfish hand harvest); recreational as its own fleet. Keeps bycatch in the model and matches how dealer and trip reports are coded.
 - 7 Dec 2026: Landings scaled by proportional area by default; other methods offered as labeled alternatives.
 - 7 Dec 2026: Status page must be well designed and easy for an ecosystem modeler to use (Kris). Built with the frontend-design guidance; then a separate reviewer agent, given only the page and the modeler's tasks (not the designer's reasoning), tests it and reports usability problems before Kris sees it.
