@@ -8,8 +8,8 @@ browser and exported, tier key, biomass status separate from evidence tier, poun
 landings, actions on every check, keyboard tabs). Source map and contacts came from three research
 agents on 7 Dec; mass.gov pages were not opened by them, so DMF and MassWildlife rows need a person.
 Next: eelgrass biomass per m2 (Costa 1988, open in a browser); Baywatchers download (Kris, browser);
-fleet structure (Kris: gear, species or hybrid); length-weight route in 02_biomass.R once any count
-and length data arrive. Ask before pushing.
+build the hybrid fleet table for the landings request; length-weight route in 02_biomass.R once any count
+and length data arrive. Pushed to GitHub 7 Dec; ask before each push.
 
 ## What this is
 A companion to SPELL (Scott Spillias's AI-EwE-Diets), which builds the structure of an Ecopath food web from a paragraph. SPELL-B takes SPELL's group list and study area and works out, for each group, where a starting biomass can come from, how to request data that are not public, and how each value is calculated in g/m2 wet weight (numerically equal to t/km2). It does the same for fisheries landings, as biomass removed per year. Rule: the AI finds, converts and documents; it never invents a biomass value. First test system: Buzzards Bay, Massachusetts. Lead: Kris Lewis.
@@ -41,6 +41,7 @@ To be written once the first scripts exist.
 - 7 Dec 2026: Started as a companion to SPELL. Working name SPELL-B pending Scott's agreement.
 - 7 Dec 2026: R for every calculation Kris checks; Python only for the search agent.
 - 7 Dec 2026: Biomass in g/m2 wet weight, recent multi-year mean, years shown per value.
+- 7 Dec 2026: Fleets are hybrid (Kris): mostly by gear; named for the target species where one fishery dominates a gear (lobster pot, quahog and shellfish hand harvest); recreational as its own fleet. Keeps bycatch in the model and matches how dealer and trip reports are coded.
 - 7 Dec 2026: Landings scaled by proportional area by default; other methods offered as labeled alternatives.
 - 7 Dec 2026: Status page must be well designed and easy for an ecosystem modeler to use (Kris). Built with the frontend-design guidance; then a separate reviewer agent, given only the page and the modeler's tasks (not the designer's reasoning), tests it and reports usability problems before Kris sees it.
 - 7 Dec 2026: Allow-list .gitignore: landings data may come under confidentiality rules.
