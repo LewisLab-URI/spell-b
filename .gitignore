@@ -1,0 +1,26 @@
+# Allow-list: SPELL-B may hold confidential landings data (ACCSP, NOAA) and unpublished
+# collaborator data. Git ignores everything, then saves only the folders listed below.
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE.md
+!/R/
+!/python/
+!/docs/
+!/data_catalog/
+# Systems: only the README of each system folder, never data or requests.
+!/systems/
+/systems/*/*
+!/systems/*/README.md
+
+# Inside allowed folders, still never save these
+.DS_Store
+~$*
+.Rhistory
+.Rproj.user/
+__pycache__/
+.env
+*.key
+*.pem
+_qa/
+private/
