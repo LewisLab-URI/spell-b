@@ -34,4 +34,5 @@ To be written once the first scripts exist.
 - 7 Dec 2026: R for every calculation Kris checks; Python only for the search agent.
 - 7 Dec 2026: Biomass in g/m2 wet weight, recent multi-year mean, years shown per value.
 - 7 Dec 2026: Landings scaled by proportional area by default; other methods offered as labeled alternatives.
+- 7 Dec 2026: Status page must be well designed and easy for an ecosystem modeler to use (Kris). Built with the frontend-design guidance; then a separate reviewer agent, given only the page and the modeler's tasks (not the designer's reasoning), tests it and reports usability problems before Kris sees it.
 - 7 Dec 2026: Allow-list .gitignore: landings data may come under confidentiality rules.
