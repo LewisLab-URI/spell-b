@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPELL-B · __TITLE__</title>
+<style>
+:root{
+  --paper:#F3F6F4; --panel:#FFFFFF; --ink:#1D2B33; --ink2:#4A5A63; --line:#D5DEDB; --water:#2F6F8F; --water-soft:#E3EEF2;
+  --tA:#2E7D5B; --tB:#C98A1B; --tC:#6A5BA8; --tD:#8A949B; --fix:#D9662B;
+  --font: "Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{font-size:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);line-height:1.5;font-variant-numeric:tabular-nums}
+a{color:var(--water)}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px;border-radius:3px}
+header.top{padding:28px 32px 0;max-width:1400px;margin:0 auto}
+.system{font-size:2rem;font-weight:700;letter-spacing:-.01em;margin:0}
+.lede{color:var(--ink2);max-width:72ch;margin:.25rem 0 1rem}
+.meta{color:var(--ink2);font-size:.85rem}
+.tierbar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:18px 0 6px;max-width:900px}
+.tierbar span{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem;margin-bottom:6px}
+.legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:2px 6px;border-radius:4px}
+.legend button[aria-pressed="false"]{opacity:.4;text-decoration:line-through}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);margin-top:14px}
+nav.tabs .inner{max-width:1400px;margin:0 auto;padding:0 32px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{all:unset;cursor:pointer;padding:12px 14px;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--water)}
+nav.tabs .count{font-weight:500;color:var(--ink2);margin-left:6px;font-size:.85rem}
+main{max-width:1400px;margin:0 auto;padding:24px 32px 64px}
+section[hidden]{display:none}
+h2{font-size:1.35rem;margin:0 0 .3rem}
+h3{font-size:1.05rem;margin:1.2rem 0 .4rem}
+p.help{color:var(--ink2);max-width:75ch;margin:.2rem 0 1rem}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+input[type=search],select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);min-width:240px}
+.btn{font:inherit;font-weight:600;padding:7px 12px;border-radius:6px;border:1px solid var(--water);background:var(--panel);color:var(--water);cursor:pointer}
+.btn.primary{background:var(--water);color:#fff}
+/* ladder */
+.ladder{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 16px 8px 64px}
+.rung{position:relative;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;border-top:1px dashed var(--line);min-height:46px}
+.rung:first-child{border-top:0}
+.rung .tl{position:absolute;left:-60px;top:12px;width:52px;line-height:1.1;text-align:right;color:var(--ink2);font-size:.8rem}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 8px;border-radius:6px;background:var(--paper);border:1px solid var(--line);font-size:.88rem;line-height:1.2}
+.chip:hover{border-color:var(--ink2)}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip.fix{box-shadow:inset 0 -3px 0 var(--fix)}
+.chip.flag::after{content:"!";font-weight:800;color:var(--fix);margin-left:2px}
+.chip.dim{opacity:.18}
+.axis{position:absolute;left:14px;top:12px;bottom:12px;width:2px;background:linear-gradient(var(--water),var(--water-soft))}
+.axislabel{position:absolute;left:4px;top:50%;transform:rotate(-90deg) translateX(-50%);transform-origin:left top;font-size:.75rem;color:var(--ink2);white-space:nowrap}
+.note{font-size:.85rem;color:var(--ink2);margin-top:8px}
+/* tables */
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:700;background:var(--water-soft);position:sticky;top:0}
+td.num{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tier{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}
+.conf-high{color:var(--tA);font-weight:600}.conf-medium{color:var(--tB);font-weight:600}.conf-low{color:var(--fix);font-weight:600}
+textarea.check{font:inherit;font-size:.85rem;width:150px;min-height:34px;border:1px solid var(--line);border-radius:5px;padding:4px}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(29,43,51,.28);z-index:20}
+aside.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:var(--panel);z-index:21;box-shadow:-8px 0 24px rgba(29,43,51,.18);display:flex;flex-direction:column}
+aside.drawer header{padding:20px 24px 0;border-bottom:1px solid var(--line)}
+aside.drawer h2{font-size:1.5rem}
+aside.drawer .sub{color:var(--ink2);font-size:.9rem;margin-bottom:10px}
+.dtabs{display:flex;gap:2px}
+.dtabs button{all:unset;cursor:pointer;padding:8px 12px;font-weight:600;color:var(--ink2);border-bottom:3px solid transparent}
+.dtabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--water)}
+.dbody{padding:18px 24px 40px;overflow-y:auto}
+.close{position:absolute;top:14px;right:16px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{position:relative;padding:8px 0 8px 34px;border-left:2px solid var(--line);margin-left:11px}
+.steps li.todo{color:var(--ink2)}.steps li.todo::before{background:var(--paper);color:var(--fix);border:2px solid var(--fix)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-12px;top:8px;width:22px;height:22px;border-radius:50%;background:var(--water);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.value{font-size:1.6rem;font-weight:700}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:.9rem;margin:8px 0}
+.kv dt{color:var(--ink2)}.kv dd{margin:0}
+blockquote{margin:6px 0;padding:6px 12px;border-left:3px solid var(--line);color:var(--ink2);font-size:.88rem;white-space:pre-wrap}
+.who{display:inline-block;font-size:.78rem;font-weight:700;padding:1px 8px;border-radius:10px;border:1px solid currentColor}
+.who.kris{color:var(--water)}.who.claude{color:var(--ink2)}.who.ai{color:var(--tC)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px}
+.card.fixed{border-left:5px solid var(--fix)}
+.card .head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.card .title{font-weight:700}
+.statusline{font-size:.82rem;color:var(--ink2)}
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:20px}
+.ver{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ver.current{border:2px solid var(--water)}
+.ver .vid{font-weight:800;font-size:1.2rem}
+.ok{color:var(--tA);font-weight:700}.warn{color:var(--fix);font-weight:700}
+.calc{display:grid;grid-template-columns:1fr auto;gap:6px 20px;max-width:640px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.calc .r{text-align:right;font-weight:600}
+.calc .total{border-top:2px solid var(--ink);padding-top:6px;font-weight:800}
+.bars{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.bar{display:grid;grid-template-columns:200px 1fr 70px;gap:10px;align-items:center;font-size:.88rem}
+.bar .track{height:12px;background:var(--water-soft);border-radius:6px;overflow:hidden}.bar .fill{height:100%;background:var(--water)}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:10px;color:var(--ink2);background:var(--panel)}
+.small{font-size:.82rem;color:var(--ink2)}
+@media (max-width:720px){header.top,main,nav.tabs .inner{padding-left:16px;padding-right:16px}.ladder{padding-left:48px}.kv{grid-template-columns:1fr}.bar{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){aside.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
+@media print{nav.tabs,.tools,.legend,.close,.scrim{display:none}section[hidden]{display:block}aside.drawer{position:static;box-shadow:none;width:auto}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="system" id="sysname"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="tierbar" id="tierbar" aria-hidden="true"></div>
+  <div class="legend" id="legend" role="group" aria-label="Show or hide evidence tiers"></div>
+  <div class="meta" id="meta"></div>
+</header>
+<nav class="tabs" aria-label="Sections"><div class="inner" role="tablist" id="tabs"></div></nav>
+<main>
+  <section id="p-web" role="tabpanel" aria-labelledby="tab-web">
+    <h2>Where each group's biomass comes from</h2>
+    <p class="help">Groups sit at the trophic level SPELL estimated, colored by the strongest evidence for a starting biomass. Select a group to see its biomass calculation, how the AI built it, its diet and its parameters. An orange underline marks a group a person changed; ! marks an automatic check that needs attention.</p>
+    <div class="tools"><input type="search" id="q" placeholder="Find a group or species" aria-label="Find a group or species"><span class="small" id="qcount"></span></div>
+    <div class="ladder" id="ladder"><div class="axis"></div></div>
+  </section>
+  <section id="p-requests" role="tabpanel" aria-labelledby="tab-requests" hidden>
+    <h2>Data requests</h2>
+    <p class="help">Who holds the data that are not public, what to ask for, and who to ask. Names and emails come only from public official pages; check each one before you write. Your notes in the last column are kept in this browser only.</p>
+    <div class="tools"><input type="search" id="rq" placeholder="Filter by office, data or name" aria-label="Filter requests"><button class="btn" id="dlcontacts">Download contacts (CSV)</button></div>
+    <div class="tablewrap"><table id="ctable"></table></div>
+  </section>
+  <section id="p-landings" role="tabpanel" aria-labelledby="tab-landings" hidden>
+    <h2>Landings: scaling catch to the study area</h2>
+    <p class="help" id="landhelp"></p>
+    <div id="landbody"></div>
+  </section>
+  <section id="p-built" role="tabpanel" aria-labelledby="tab-built" hidden>
+    <h2>How the model was built</h2>
+    <p class="help">Every decision that shaped the model, who made it, and the evidence. Decisions by the SPELL AI show the model's stated reasoning, which is what it wrote about its choice, not proof of why it chose.</p>
+    <div class="versions" id="versions"></div>
+    <div class="tools"><select id="whof" aria-label="Filter by who decided"><option value="">Everyone</option><option value="kris">Kris</option><option value="claude">Claude (operator)</option><option value="ai">SPELL AI</option></select><select id="statf" aria-label="Filter by status"><option value="">Any status</option><option value="effect">In effect</option><option value="revers">Reversed or corrected</option></select></div>
+    <div id="dlist"></div>
+  </section>
+  <section id="p-checks" role="tabpanel" aria-labelledby="tab-checks" hidden>
+    <h2>Automatic checks</h2>
+    <p class="help">Checks run every time the page is built. A failed check is not necessarily an error, but it needs a person to look.</p>
+    <div id="clist"></div>
+  </section>
+  <section id="p-table" role="tabpanel" aria-labelledby="tab-table" hidden>
+    <h2>All groups</h2>
+    <p class="help">The same information as the food web view, as a table you can sort and export for Ecopath.</p>
+    <div class="tools"><button class="btn primary" id="dlgroups">Download biomass table (CSV)</button></div>
+    <div class="tablewrap"><table id="gtable"></table></div>
+  </section>
+</main>
+<div id="drawerroot"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const TIERS = {A:{name:'Data in hand',col:'var(--tA)'},B:{name:'Request needed',col:'var(--tB)'},C:{name:'Value from a similar system',col:'var(--tC)'},D:{name:'No data found',col:'var(--tD)'}};
+const shown = {A:true,B:true,C:true,D:true};
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = (v,d=2)=> v==null||v===''||isNaN(v) ? '—' : Number(v).toLocaleString(undefined,{maximumFractionDigits:d});
+const link = s => esc(String(s??'')).replace(/(https?:\/\/[^\s;,)<]+[^\s;,).<])|(\b10\.\d{4,}\/[^\s;,)<]+[^\s;,).<])/g,(m,u,d)=>`<a href="${u?m:'https://doi.org/'+m}" target="_blank" rel="noopener">${m}</a>`);
+const whoClass = w => /kris/i.test(w)?'kris':(/spell ai/i.test(w)?'ai':'claude');
+
+// header
+$('#sysname').textContent = D.system.name;
+$('#lede').textContent = D.system.lede;
+$('#meta').textContent = D.system.meta;
+const counts = {A:0,B:0,C:0,D:0}; D.groups.forEach(g=>counts[g.tier]=(counts[g.tier]||0)+1);
+$('#tierbar').innerHTML = Object.keys(TIERS).map(t=>`<span style="flex:${counts[t]||0};background:${TIERS[t].col}"></span>`).join('');
+$('#legend').innerHTML = Object.keys(TIERS).map(t=>`<button type="button" aria-pressed="true" data-t="${t}"><span class="sw" style="background:${TIERS[t].col}"></span>${TIERS[t].name} <strong>${counts[t]||0}</strong></button>`).join('');
+$('#legend').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; const t=b.dataset.t; shown[t]=!shown[t]; b.setAttribute('aria-pressed',shown[t]); drawLadder();});
+
+// tabs
+const TABS=[['web','Food web',D.groups.length],['requests','Data requests',D.contacts.length],['landings','Landings',null],['built','How it was built',D.decisions.length],['checks','Checks',D.checks.filter(c=>!c.pass).length+' to look at'],['table','All groups',null]];
+$('#tabs').innerHTML = TABS.map(([id,l,c],i)=>`<button role="tab" id="tab-${id}" aria-controls="p-${id}" aria-selected="${i===0}">${l}${c!=null?`<span class="count">${c}</span>`:''}</button>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; show(b.id.slice(4));});
+function show(id){ TABS.forEach(([t])=>{$('#p-'+t).hidden = t!==id; $('#tab-'+t).setAttribute('aria-selected', t===id);}); history.replaceState(null,'','#'+id); window.scrollTo(0,0); }
+if(location.hash && TABS.some(t=>'#'+t[0]===location.hash)) show(location.hash.slice(1));
+const GH = decodeURIComponent(location.hash).match(/^#group=(.+?)(?:&tab=(\w+))?$/);
+
+// ladder
+function drawLadder(){
+  const q = $('#q').value.trim().toLowerCase();
+  const lad = $('#ladder'); lad.querySelectorAll('.rung').forEach(r=>r.remove());
+  const bins = {}; D.groups.forEach(g=>{ const k = g.tl==null? 'n/a' : (Math.round(g.tl*2)/2).toFixed(1); (bins[k]=bins[k]||[]).push(g); });
+  const keys = Object.keys(bins).sort((a,b)=> (a==='n/a')-(b==='n/a') || parseFloat(b)-parseFloat(a));
+  let hits=0;
+  keys.forEach(k=>{
+    const r=document.createElement('div'); r.className='rung';
+    r.innerHTML = `<span class="tl" title="${k==='n/a'?'Not in the Ecopath model: no species or no parameters':'Trophic level, rounded to 0.5'}">${k==='n/a'?'Not in model':'TL '+k}</span>` + bins[k].sort((a,b)=>a.name.localeCompare(b.name)).map(g=>{
+      const match = !q || g.name.toLowerCase().includes(q) || (g.species||[]).some(s=>s.toLowerCase().includes(q));
+      if(match && shown[g.tier]) hits++;
+      const cls = ['chip', g.corrected?'fix':'', g.flags&&g.flags.length?'flag':'', (!shown[g.tier]||!match)?'dim':''].join(' ');
+      return `<button class="${cls}" data-g="${esc(g.name)}" aria-label="${esc(g.name)}, ${TIERS[g.tier].name}${g.corrected?', changed by a person':''}"><span class="dot" style="background:${TIERS[g.tier].col}"></span>${esc(g.name)}</button>`;
+    }).join('');
+    lad.appendChild(r);
+  });
+  $('#qcount').textContent = q ? `${hits} matching group${hits===1?'':'s'}` : '';
+}
+$('#q').addEventListener('input',drawLadder);
+$('#ladder').addEventListener('click',e=>{const b=e.target.closest('.chip'); if(b) openGroup(b.dataset.g);});
+drawLadder();
+
+// drawer
+let lastFocus=null;
+function openGroup(name, tab='biomass'){
+  const g = D.groups.find(x=>x.name===name); if(!g) return;
+  lastFocus = document.activeElement;
+  const dec = D.decisions.filter(d=>(d.groups||[]).includes(name));
+  const root=$('#drawerroot');
+  root.innerHTML = `<div class="scrim" data-close></div><aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+   <header><button class="btn close" data-close>Close</button><h2 id="dtitle">${esc(g.name)}</h2>
+   <div class="sub"><span class="tier"><span class="sw" style="background:${TIERS[g.tier].col}"></span>${TIERS[g.tier].name}</span> · ${g.n_species} species · trophic level ${fmt(g.tl,1)}${g.corrected?' · <span style="color:var(--fix);font-weight:700">changed by a person</span>':''}</div>
+   <div class="dtabs" role="tablist">${[['biomass','Biomass'],['built','How it was built'],['diet','Diet'],['params','Parameters']].map(([k,l])=>`<button role="tab" data-dt="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div></header>
+   <div class="dbody" id="dbody"></div></aside>`;
+  const body=$('#dbody');
+  const render=(t)=>{ root.querySelectorAll('.dtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.dt===t)); body.innerHTML = panels[t](); };
+  const panels = {
+    biomass:()=>{
+      const b=g.biomass||{}; const s=g.sources||[];
+      let h='';
+      const stepList = (b.steps||[]).length ? `<ol class="steps">${b.steps.map(x=>`<li class="${/TODO|Waiting/.test(x)?'todo':'done'}">${link(x)}</li>`).join('')}</ol>` : '';
+      if(b.value!=null){ h+=`<div class="value">${fmt(b.value,3)} g/m²</div><div class="small">wet weight${b.years?`, ${esc(b.years)}`:''}${b.range?` · range ${esc(b.range)}`:''}</div><h3>How it was calculated</h3>${stepList}`; }
+      else if(stepList){ const n=b.steps.filter(x=>!/TODO|Waiting/.test(x)).length; h+=`<div class="empty"><strong>Calculation started: ${n} of ${b.steps.length} steps done.</strong> ${esc(g.next_step||'')}</div><h3>Calculation so far</h3>${stepList}`; }
+      else h+=`<div class="empty"><strong>No biomass value yet.</strong> ${esc(g.next_step||'')}</div>`;
+      if(g.flags&&g.flags.length) h+=`<h3>Needs a look</h3><ul>${g.flags.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+      if(s.length){ h+=`<h3>Sources found</h3>`+s.map((x,i)=>`<div class="card"><div class="head"><span class="title">${i===0?'Recommended: ':''}${esc(x.source_name)}</span><span class="tier"><span class="sw" style="background:${TIERS[x.tier]?.col||'#999'}"></span>${esc(TIERS[x.tier]?.name||x.tier)}</span></div>
+        <dl class="kv"><dt>Link</dt><dd>${link(x.source_url_or_doi)}</dd><dt>Data type</dt><dd>${esc(x.data_type)}</dd><dt>Years</dt><dd>${esc(x.years)}</dd><dt>Covers</dt><dd>${esc(x.spatial_coverage)}${x.covers_more_than_bay?` <span class="small">(${esc(x.covers_more_than_bay)})</span>`:''}</dd>
+        <dt>To get</dt><dd>${esc(x.fields_needed)}</dd><dt>Conversion</dt><dd>${esc(x.conversion_route)}</dd>${/^y/i.test(x.length_weight_needed||'')?`<dt>Length-weight</dt><dd>${esc(x.length_weight_needed)}</dd>`:''}
+        ${x.published_value?`<dt>Published value</dt><dd><strong>${esc(x.published_value)} ${esc(x.published_value_unit)}</strong></dd>`:''}<dt>Ask</dt><dd>${esc(x.office_id_hint)}</dd><dt>Confidence</dt><dd>${esc(x.confidence)}</dd></dl>
+        ${x.quote?`<blockquote>“${esc(x.quote)}” <span class="small">${esc(x.locator)}</span></blockquote>`:''}${x.notes?`<div class="small">${esc(x.notes)}</div>`:''}</div>`).join(''); }
+      return h; },
+    built:()=>{
+      let h='';
+      if(dec.length) h+=`<h3>Decisions about this group</h3>`+dec.map(decCard).join('');
+      const so=g.sorting||[];
+      h+=`<h3>How species were sorted into it</h3><p class="small">${g.n_species} species. SPELL sorts the tree of life one rank at a time; at each rank the AI either names a group or answers RESOLVE to look one rank deeper.</p>`;
+      h+= so.length? so.map(s=>`<div class="card"><div class="head"><span class="title">${esc(s.rank||'')} ${esc(s.taxon)} → ${esc(s.answer)}</span><span class="who ai">SPELL AI</span></div>${s.stated_reasoning?`<blockquote>${esc(s.stated_reasoning.slice(0,900))}${s.stated_reasoning.length>900?'…':''}</blockquote>`:''}</div>`).join('') : `<div class="empty">No sorting decisions recorded for this group.</div>`;
+      if(g.species&&g.species.length) h+=`<h3>Species</h3><p class="small">${g.species.map(esc).join('; ')}</p>`;
+      return h; },
+    diet:()=>{
+      const d=g.diet||{}; const items=Object.entries(d.diet||{});
+      let h = items.length? `<h3>Diet (proportions, AI estimate, unverified)</h3><div class="bars">${items.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="track"><span class="fill" style="display:block;width:${(v*100).toFixed(1)}%"></span></span><span>${(v*100).toFixed(0)}%</span></div>`).join('')}</div>` : `<div class="empty">No diet. Expected for primary producers and detritus.</div>`;
+      if(d.eaten_by&&d.eaten_by.length) h+=`<h3>Eaten by</h3><p>${d.eaten_by.map(esc).join('; ')}</p>`;
+      if(d.summary) h+=`<h3>The diet summary the AI wrote</h3><blockquote>${esc(d.summary)}</blockquote>`;
+      return h; },
+    params:()=>{ const p=g.params||{}; return `<dl class="kv"><dt>P/B (per year)</dt><dd>${fmt(p.pb_per_year)}</dd><dt>Q/B (per year)</dt><dd>${fmt(p.qb_per_year)}</dd><dt>Trophic level</dt><dd>${fmt(p.trophic_level,2)}</dd></dl><h3>The AI's stated rationale (unverified)</h3><blockquote>${esc(p.stated_rationale||'—')}</blockquote>`; }
+  };
+  render(tab);
+  root.querySelector('.dtabs').addEventListener('click',e=>{const b=e.target.closest('button'); if(b) render(b.dataset.dt);});
+  root.addEventListener('click',e=>{ if(e.target.closest('[data-close]')) closeDrawer(); });
+  root.querySelector('.close').focus();
+}
+function closeDrawer(){ $('#drawerroot').innerHTML=''; if(lastFocus) lastFocus.focus(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('#drawerroot').innerHTML) closeDrawer(); });
+
+// decisions
+function decCard(d){
+  const rev = /revers|correct/i.test(d.status);
+  return `<div class="card ${/correct|added|move/i.test(d.decision)&&/kris|claude/i.test(d.decided_by)?'fixed':''}"><div class="head"><span class="title">${esc(d.id)} · ${esc(d.decision)}</span><span class="who ${whoClass(d.decided_by)}">${esc(d.decided_by)}</span></div>
+   <div class="statusline">${esc(d.date)} · ${esc(d.step)} · <span class="${rev?'warn':'ok'}">${esc(d.status)}</span></div>
+   <dl class="kv"><dt>Options</dt><dd>${esc(d.options)}</dd><dt>Reason</dt><dd>${esc(d.reason)}</dd><dt>Evidence</dt><dd>${link(d.evidence)}</dd><dt>Effect</dt><dd>${esc(d.effect)}</dd></dl></div>`;
+}
+$('#versions').innerHTML = D.versions.map(v=>`<div class="ver ${v.outcome==='current'?'current':''}"><div class="vid">${esc(v.id)}</div><div class="small">${esc(v.when)}</div><p>${esc(v.summary)}</p><div class="${v.outcome==='failed'?'warn':v.outcome==='current'?'ok':'small'}">${esc(v.outcome)}</div></div>`).join('');
+function drawDecisions(){ const w=$('#whof').value, s=$('#statf').value;
+  const list=D.decisions.filter(d=>(!w||whoClass(d.decided_by)===w)&&(!s||(s==='effect'?/in effect/i.test(d.status):/revers|correct/i.test(d.status))));
+  $('#dlist').innerHTML = list.length? list.map(d=>decCard(d)+((d.groups||[]).length?`<div class="small" style="margin:-4px 0 12px 4px">Groups: ${d.groups.map(n=>`<a href="#" data-open="${esc(n)}">${esc(n)}</a>`).join(', ')}</div>`:'')).join('') : '<div class="empty">No decisions match these filters.</div>'; }
+$('#whof').addEventListener('change',drawDecisions); $('#statf').addEventListener('change',drawDecisions); drawDecisions();
+document.addEventListener('click',e=>{const a=e.target.closest('[data-open]'); if(a){e.preventDefault(); openGroup(a.dataset.open,'built');}});
+
+// checks
+$('#clist').innerHTML = D.checks.map(c=>`<div class="card"><div class="head"><span class="title">${esc(c.name)}</span><span class="${c.pass?'ok':'warn'}">${c.pass?'Passed':'Look at this'}</span></div><p>${esc(c.detail)}</p>${(c.groups||[]).length?`<div class="small">${c.groups.map(n=>`<a href="#" data-open="${esc(n)}">${esc(n)}</a>`).join(', ')}</div>`:''}</div>`).join('');
+
+// contacts
+const CK='spellb-checks-'+D.system.id; const notes=JSON.parse(localStorage.getItem(CK)||'{}');
+function drawContacts(){ const q=$('#rq').value.toLowerCase();
+  const rows=D.contacts.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));
+  $('#ctable').innerHTML = `<thead><tr><th>Office and program</th><th>What to ask for</th><th>How to ask</th><th>Shared email</th><th>Named person</th><th>Confidence</th><th>Draft email</th><th>Your check</th></tr></thead><tbody>`+
+  rows.map(c=>{const k=c.office_id+'|'+c.office; const conf=(c.person_confidence||'').toLowerCase();
+    return `<tr><td><strong>${esc(c.office)}</strong><div class="small">${esc(c.program)}</div><div class="small">Public data: ${esc(c.data_public)}</div></td><td>${esc(c.what_to_request)}</td><td>${link(c.request_route)}</td>
+    <td>${c.shared_email?`<a href="mailto:${esc(c.shared_email)}">${esc(c.shared_email)}</a><div class="small">${link(c.shared_email_source_url)}</div>`:'—'}</td>
+    <td>${c.named_person?`${esc(c.named_person)}<div class="small">${esc(c.person_title)}</div><div class="small">${link(c.person_source_url)}</div>`:'—'}</td>
+    <td><span class="conf-${conf.split(/[^a-z]/)[0]}">${esc(c.person_confidence||'—')}</span><div class="small">${esc(c.person_confidence_reason)}</div></td>
+    <td>${c.draft_email?`<button class="btn" data-copy="${esc(k)}">Copy email</button>`:'—'}</td>
+    <td><textarea class="check" data-k="${esc(k)}" aria-label="Your check for ${esc(c.office)}">${esc(notes[k]||'')}</textarea></td></tr>`}).join('')+'</tbody>'; }
+$('#rq').addEventListener('input',drawContacts); drawContacts();
+$('#ctable').addEventListener('input',e=>{const t=e.target.closest('textarea'); if(t){notes[t.dataset.k]=t.value; localStorage.setItem(CK,JSON.stringify(notes));}});
+$('#ctable').addEventListener('click',e=>{const b=e.target.closest('[data-copy]'); if(!b) return; const c=D.contacts.find(x=>x.office_id+'|'+x.office===b.dataset.copy); navigator.clipboard.writeText(c.draft_email).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy email',1500);});});
+
+// landings
+(function(){ const L=D.landings; $('#landhelp').textContent=L.help;
+  let h=`<h3>Study area</h3><div class="calc"><span>Study area</span><span class="r">${fmt(L.study_km2,1)} km²</span><span></span><span class="r small">${fmt(L.study_m2,0)} m²</span></div>`;
+  h+=`<h3>Reporting areas that overlap the study area</h3><div class="tablewrap"><table><thead><tr><th>Reporting area</th><th class="num">Area (km²)</th><th class="num">Overlap with study area (km²)</th><th class="num">Study area's share of the reporting area</th><th class="num">Share of study area covered</th></tr></thead><tbody>${L.areas.map(a=>`<tr><td>${esc(a.layer)} ${esc(a.area_id)}</td><td class="num">${fmt(a.stat_area_km2,1)}</td><td class="num">${fmt(a.overlap_km2,1)}</td><td class="num"><strong>${fmt(a.bay_share_of_stat_area_pct,1)}%</strong></td><td class="num">${fmt(a.stat_area_share_of_bay_pct,1)}%</td></tr>`).join('')}</tbody></table></div>`;
+  h+=`<h3>Worked examples: proportional area (default method)</h3><p class="help">${esc(L.note)}</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px">`+L.examples.map(ex=>`<div><h3 style="margin-top:0">${esc(ex.title)}</h3><div class="calc">${ex.steps.map((s,i)=>`<span class="${i===ex.steps.length-1?'total':''}">${esc(s[0])}</span><span class="r ${i===ex.steps.length-1?'total':''}">${esc(s[1])}</span>`).join('')}</div></div>`).join('')+`</div>`;
+  h+=`<h3>Other ways to scale landings</h3>`+L.methods.map(m=>`<div class="card"><div class="head"><span class="title">${esc(m.name)}</span><span class="small">${esc(m.data_needed)}</span></div><p>${esc(m.how)}</p><div class="small">Assumes: ${esc(m.assumes)}</div></div>`).join('');
+  if(L.sources&&L.sources.length) h+=`<h3>Landings sources</h3>`+L.sources.map(s=>`<div class="card"><div class="title">${esc(s.name)}</div><p>${link(s.detail)}</p></div>`).join('');
+  $('#landbody').innerHTML=h; })();
+
+// all groups table + CSV
+const cols=[['name','Group'],['tier','Tier'],['tl','Trophic level'],['n_species','Species'],['biomass_g_m2','Biomass (g/m² ww)'],['years','Years'],['source','Recommended source'],['next_step','Next step']];
+const rowsG=D.groups.map(g=>({name:g.name,tier:g.tier,tl:g.tl,n_species:g.n_species,biomass_g_m2:g.biomass?.value,years:g.biomass?.years||'',source:(g.sources&&g.sources[0])?g.sources[0].source_name:'',next_step:g.next_step||''}));
+let sortk='tl',sortd=-1;
+function drawG(){ const r=[...rowsG].sort((a,b)=>{const x=a[sortk],y=b[sortk]; return (x==null)-(y==null) || (x>y?1:x<y?-1:0)*sortd;});
+  $('#gtable').innerHTML=`<thead><tr>${cols.map(([k,l])=>`<th><button class="btn" style="border:0;padding:0;background:none;color:inherit" data-k="${k}" aria-label="Sort by ${l}">${l}${sortk===k?(sortd>0?' ▲':' ▼'):''}</button></th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr><td><a href="#" data-open="${esc(x.name)}">${esc(x.name)}</a></td><td><span class="tier"><span class="sw" style="background:${TIERS[x.tier].col}"></span>${x.tier}</span></td><td class="num">${fmt(x.tl,2)}</td><td class="num">${x.n_species}</td><td class="num">${fmt(x.biomass_g_m2,3)}</td><td>${esc(x.years)}</td><td>${esc(x.source)}</td><td>${esc(x.next_step)}</td></tr>`).join('')}</tbody>`; }
+$('#gtable').addEventListener('click',e=>{const b=e.target.closest('[data-k]'); if(!b) return; const k=b.dataset.k; sortd = sortk===k? -sortd : 1; sortk=k; drawG();}); drawG();
+function csv(rows,keys){ return [keys.join(',')].concat(rows.map(r=>keys.map(k=>`"${String(r[k]??'').replace(/"/g,'""')}"`).join(','))).join('\n'); }
+function dl(name,text){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'})); a.download=name; a.click(); }
+$('#dlgroups').addEventListener('click',()=>dl(D.system.id+'_biomass.csv',csv(rowsG,cols.map(c=>c[0]))));
+$('#dlcontacts').addEventListener('click',()=>dl(D.system.id+'_contacts.csv',csv(D.contacts,Object.keys(D.contacts[0]||{}))));
+if(GH) openGroup(GH[1], GH[2]||'biomass');
+</script>
+</body>
+</html>
