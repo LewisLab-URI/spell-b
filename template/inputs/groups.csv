@@ -1,0 +1,3 @@
+group,species,description
+Example group: Winter flounder,Pseudopleuronectes americanus,"Delete these two rows and list your own groups, one per row."
+Example group: Eelgrass,Zostera marina,The species column may hold several names separated by semicolons.

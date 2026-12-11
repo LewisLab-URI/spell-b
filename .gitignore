@@ -3,11 +3,14 @@
 /*
 !/.gitignore
 !/README.md
-!/CLAUDE.md
 !/R/
 !/python/
 !/docs/
 !/data_catalog/
+!/examples/
+!/template/
+!/LICENSE
+!/CITATION.cff
 # Systems: only the README of each system folder, never data or requests.
 !/systems/
 /systems/*/*

@@ -1,0 +1,76 @@
+group,best_tier,n_sources
+Harbor seals,A,4
+Gray seals,A,3
+Baleen whales,A,3
+Small toothed whales and dolphins,A,3
+Terns,A,3
+Gulls,A,2
+Benthic-feeding sea ducks,A,2
+Piscivorous diving birds,A,3
+Pelagic seabirds,A,2
+Wading birds and shorebirds,A,2
+Ospreys and bald eagles,A,2
+Herbivorous waterfowl,A,2
+Hard-shelled sea turtles,A,2
+Leatherback turtles,A,2
+Diamondback terrapin,B,1
+Pelagic and coastal sharks,D,1
+Dogfish sharks,B,2
+Skates,B,2
+Tunas and bonito,A,2
+Bluefish,A,3
+Striped bass,A,3
+Summer flounder and other flatfish,A,3
+Winter flounder,A,3
+Gadids and hakes,B,2
+Scup,A,3
+Black sea bass,A,3
+Tautog,A,3
+Cunner and rocky-reef small fish,C,2
+Eelgrass-associated small fish,A,2
+Other demersal omnivorous fish,B,2
+Mummichog and marsh killifish,A,2
+River herring,B,2
+Rainbow smelt,D,1
+American eel,D,1
+Atlantic menhaden,C,2
+Atlantic herring and mackerel,B,2
+Silversides and anchovies,A,3
+Sand lance,C,2
+Longfin inshore squid and other cephalopods,B,2
+American lobster,B,3
+Native crabs,B,2
+Invasive crabs,D,1
+Horseshoe crab,B,1
+Bay scallop,B,1
+Eastern oyster,B,2
+Quahog (hard clam),B,2
+Soft-shell clams and other infaunal bivalves,B,1
+Blue and ribbed mussels,C,1
+Other benthic filter feeders,A,1
+Whelks and predatory snails,B,2
+Sea stars,B,2
+Sea urchins and sand dollars,D,1
+Benthic grazers,A,1
+Shrimp and mysids,D,1
+Deposit feeders,A,4
+Benthic infaunal carnivores,A,3
+Meiobenthos,D,1
+Large carnivorous zooplankton,D,1
+Jellyfish and ctenophores,C,1
+Mesozooplankton,A,2
+Microzooplankton,B,1
+Diatoms,A,2
+Dinoflagellates,A,2
+Nanoplankton,B,1
+Picoplankton,D,1
+Microphytobenthos,D,1
+Pelagic bacteria,B,1
+Sedimentary bacteria,D,1
+Eelgrass,A,3
+Salt marsh plants,C,1
+Opportunistic macroalgae,C,1
+Perennial macroalgae,D,1
+Detritus,A,1
+Discards,D,1
+Rays,B,2

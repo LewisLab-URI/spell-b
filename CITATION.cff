@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use SPELL-B, please cite it as below, and cite SPELL (Spillias et al. 2026) for the companion tool."
+title: "SPELL-B: finding and documenting biomass and landings sources for Ecopath models"
+type: software
+authors:
+  - family-names: Lewis
+    given-names: Kristy A.
+    affiliation: "Graduate School of Oceanography, University of Rhode Island"
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+repository-code: "https://github.com/LewisLab-URI/spell-b"
+references:
+  - type: article
+    title: "AI-driven knowledge synthesis for food web parameterisation"
+    authors:
+      - family-names: Spillias
+        given-names: Scott
+      - family-names: Fulton
+        given-names: Elizabeth A.
+      - family-names: Boschetti
+        given-names: Fabio
+      - family-names: Bulman
+        given-names: Cathy
+      - family-names: Strzelecki
+        given-names: Joanna
+      - family-names: Trebilco
+        given-names: Rowan
+    journal: "Environmental Modelling & Software"
+    volume: 197
+    year: 2026
+    doi: 10.1016/j.envsoft.2026.106865

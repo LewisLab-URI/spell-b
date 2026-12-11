@@ -1,0 +1,10 @@
+row,group,source_name,problem,action
+3,Harbor seals,"NOAA Marine Mammal Stock Assessment Report, harbor seal (Western North Atlantic stock)",No quote or no locator.,Open the source and copy the sentence that shows the data exist.
+4,Harbor seals,"Northeastern Naturalist 27(sp10): The Seasonal Diet, Distribution and Counts of Harbor Seals (Phoca vitulina)...",No quote or no locator.,Open the source and copy the sentence that shows the data exist.
+5,Harbor seals,Duke Marine Geospatial Ecology Lab seal density model (UNSE v5.1),No quote or no locator.,Open the source and copy the sentence that shows the data exist.
+8,Gray seals,Duke Marine Geospatial Ecology Lab seal density model (UNSE v5.1),No quote or no locator.,Open the source and copy the sentence that shows the data exist.
+11,Baleen whales,"Bogomolni et al. 2010, Mortality trends of stranded marine mammals on Cape Cod and southeastern Massachusetts, 2000 to 2006, Dis Aquat Org",Tier D row carries a number.,Tier D means nothing was found; remove the number or change the tier.
+14,Small toothed whales and dolphins,"Bogomolni et al. 2010, Mortality trends of stranded marine mammals on Cape Cod and southeastern Massachusetts, 2000 to 2006, Dis Aquat Org",Tier D row carries a number.,Tier D means nothing was found; remove the number or change the tier.
+85,Rainbow smelt,No Buzzards Bay or nearby biomass/abundance source found,Tier D row does not say what was searched.,Ask the AI which searches it tried for this group.
+86,American eel,No Buzzards Bay or nearby biomass/abundance source found,Tier D row does not say what was searched.,Ask the AI which searches it tried for this group.
+129,Deposit feeders,"Buzzards Bay Coalition and Massachusetts Maritime Academy, Upper Bay Benthic Report 2020",No quote or no locator.,Open the source and copy the sentence that shows the data exist.

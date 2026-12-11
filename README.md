@@ -1,48 +1,107 @@
-# SPELL-B: data-based starting biomass and landings for Ecopath models
+# SPELL-B: finding biomass and landings sources for Ecopath models
 
-## Pick up here
-7 Dec 2026: First working version for Buzzards Bay. `output/status/buzzards-bay_status.html` is built from
-R/01-04 plus `python/extract_ai_decisions.py`; an independent usability review was run and its main
-findings fixed (draft-email view with recipient and subject, "I checked this contact" column saved in the
-browser and exported, tier key, biomass status separate from evidence tier, pounds-to-tonnes step in
-landings, actions on every check, keyboard tabs). Source map and contacts came from three research
-agents on 7 Dec; mass.gov pages were not opened by them, so DMF and MassWildlife rows need a person.
-Next (after the 9 Dec talk): the time-window layer (see decisions log, 7 Dec base period). Eelgrass: Costa 1988 bed biomass added (1984-85); Costa also maps 1980s eelgrass area, usable for an 1980s base period; Baywatchers download (Kris, browser);
-build the hybrid fleet table for the landings request; length-weight route in 02_biomass.R once any count
-and length data arrive. Pushed to GitHub 7 Dec; ask before each push.
+SPELL-B helps you find the observational data behind two of the hardest inputs to an Ecopath with Ecosim food web model: the starting biomass of each functional group and the fisheries landings. It writes the instructions for an AI web search, checks what the search returns, and states plainly when no source could be found.
 
-## What this is
-A companion to SPELL (Scott Spillias's AI-EwE-Diets), which builds the structure of an Ecopath food web from a paragraph. SPELL-B takes SPELL's group list and study area and works out, for each group, where a starting biomass can come from, how to request data that are not public, and how each value is calculated in g/m2 wet weight (numerically equal to t/km2). It does the same for fisheries landings, as biomass removed per year. Rule: the AI finds, converts and documents; it never invents a biomass value. First test system: Buzzards Bay, Massachusetts. Lead: Kris Lewis.
+**Status:** early version (0.1.0, December 2026), tested on one system (Buzzards Bay, Massachusetts). The search prompt writer and the checker work for any system. The biomass and landings calculation scripts are a worked example for Buzzards Bay and are not yet general.
 
-## How it works (stages)
-1. **Source map.** One row per group: tier (A data in hand; B data exist, request needed; C published value from a similar system; D none found, Ecopath estimates biomass from an assumed ecotrophic efficiency), data type, conversion route, office, data set and fields to request, shared email, named person, confidence in that person and the page it came from, and a "checked by Kris" column. Draft request emails go to `systems/<system>/requests/`.
-2. **Biomass per species, rolled up to groups,** in g/m2 wet weight, recent mean (e.g., 2015-2024, years shown per value). Where a source has only abundance and lengths, weight comes from length-weight relationships in FishBase or SeaLifeBase, with the relationship's source recorded.
-3. **Landings as biomass removed** (g/m2 per year). Default: proportional area. Landings for a reporting area x (study area / reporting area). Alternatives, each labeled with its assumption: habitat-weighted area, survey density inside versus outside the study area, trip locations where confidential data allow.
-4. **HTML status page** (`output/status/`), rebuilt on each run: tier of each group, values done and pending, open data requests, landings calculations step by step.
+## A companion to SPELL
 
-## Layout
-- `R/` calculations Kris can check: length-weight, unit conversions, area scaling, g/m2 tables, the status page (Quarto). R, tidyverse, `here::here()`.
-- `python/` the search agent that reads SPELL outputs and queries data catalogs.
-- `data_catalog/` the list of known data sources, by group type and region.
-- `systems/<system>/data/raw/` downloaded data, read-only; `data/derived/` made by scripts; `requests/` draft emails. Data folders are not in git.
-- `docs/` methods notes.
-- `output/status/` the HTML status page.
+SPELL-B and [SPELL](https://github.com/s-spillias/AI-EwE-Diets) are companion tools.
 
-## How to rebuild
-To be written once the first scripts exist.
+- **SPELL** (Synthesising Parameters for Ecosystem modelling with LLMs), by Scott Spillias and colleagues, builds the structure of a food web: the functional groups, the diet matrix, and parameters such as production and consumption rates. Paper: Spillias et al. 2026, *Environmental Modelling & Software*, <https://doi.org/10.1016/j.envsoft.2026.106865>. Code: <https://github.com/s-spillias/AI-EwE-Diets>.
+- **SPELL-B** takes a group list and a study area and finds where the starting **b**iomass and the landings can come from.
 
-## Data and sources
-- SPELL (Synthesising Parameters for Ecosystem modelling with LLMs): Spillias et al. 2026, Environmental Modelling & Software, https://doi.org/10.1016/j.envsoft.2026.106865 ; code https://github.com/s-spillias/AI-EwE-Diets
-- SPELL Buzzards Bay v3 outputs: `~/projects/AI-EwE-Diets/MODELS/buzzards_bay_v3/` (process log: `../SPELL-BuzzardsBay/PROCESS-LOG.md`).
-- Study area: Buzzards Bay NEP official boundary, 650.3 km2 (`../SPELL-BuzzardsBay/inputs/buzzards_bay_study_area.geojson`).
-- Ecopath best practice: Heymans et al. 2016, https://doi.org/10.1016/j.ecolmodel.2015.12.007
+Use SPELL for the other parameters and SPELL-B for biomass and landings. SPELL-B also works with a group list you typed yourself; SPELL is not required.
 
-## Decisions log
-- 7 Dec 2026: Started as a companion to SPELL. Working name SPELL-B pending Scott's agreement.
-- 7 Dec 2026: R for every calculation Kris checks; Python only for the search agent.
-- 7 Dec 2026: Biomass in g/m2 wet weight, years shown per value. (The earlier 'recent multi-year mean' is replaced by the base-period rule below.)
-- 7 Dec 2026: Base period (Kris): every source must line up in time with one base period; values from other years are flagged, not silently mixed. Base period = a 3-year mean. Candidate periods are scored by coverage; a period qualifies only if every fleet has landings in it; among qualifying periods, pick the earliest whose biomass coverage reaches 80% of the best period's. Goal: go as far back as the data allow. To build: structured start/end years per source, a coverage grid, a Time window tab on the status page.
-- 7 Dec 2026: Fleets are hybrid (Kris): mostly by gear; named for the target species where one fishery dominates a gear (lobster pot, quahog and shellfish hand harvest); recreational as its own fleet. Keeps bycatch in the model and matches how dealer and trip reports are coded.
-- 7 Dec 2026: Landings scaled by proportional area by default; other methods offered as labeled alternatives.
-- 7 Dec 2026: Status page must be well designed and easy for an ecosystem modeler to use (Kris). Built with the frontend-design guidance; then a separate reviewer agent, given only the page and the modeler's tasks (not the designer's reasoning), tests it and reports usability problems before Kris sees it.
-- 7 Dec 2026: Allow-list .gitignore: landings data may come under confidentiality rules.
+## What SPELL-B does, and what it will not do
+
+Finding real observations is the slow part of building a food web model: monitoring programs, fishery-independent surveys, stock assessments, habitat maps, and dealer and trip reports are scattered across agencies and often are not public. SPELL-B takes on that search.
+
+SPELL-B follows one rule: **the AI finds and documents sources; it never invents a biomass or landings value.**
+
+- Every source needs a web address or DOI, a sentence copied word for word from the source, and where that sentence is, so you can check it.
+- Observations come first. A value taken from another ecosystem model is labeled as such.
+- When nothing usable is found for a group, the result says so (tier D) and lists what was searched. In Ecopath, you then leave that group's biomass blank and set an ecotrophic efficiency so that Ecopath estimates it ([Heymans et al. 2016](https://doi.org/10.1016/j.ecolmodel.2015.12.007) describe good practice).
+- Every result is a lead for a person to open and read. AI search can misread or misreport a page.
+
+### Evidence tiers
+| Tier | Meaning |
+|---|---|
+| A | Data are public and can be downloaded now |
+| B | Data exist, but an agency or group must be asked for them |
+| C | Only a published value from a similar system was found |
+| D | None found |
+
+## Quick start
+
+You need [R](https://www.r-project.org/) (4.1 or later) and an AI assistant that can search the web.
+
+1. **Download** this repository (green "Code" button, then "Download ZIP", or `git clone https://github.com/LewisLab-URI/spell-b.git`).
+2. **Install the R packages** once, in R:
+   ```r
+   install.packages(c("dplyr", "readr", "stringr", "here"))
+   ```
+3. **Set up your system.** Copy the `template` folder to `systems/<your-system>` and fill in the two files in `inputs/`:
+   - `study_area.csv`: one row with the system name, region, area (km2), boundary source, base period, and model purpose. Two optional columns list the landings reporting areas and fisheries you already know.
+   - `groups.csv`: one row per functional group, with columns `group`, `species` (scientific names separated by semicolons) and `description`. If you used SPELL, take the group list from its output.
+4. **Write the search prompt.** From the project folder, in a terminal:
+   ```
+   Rscript R/00_write_search_prompt.R systems/<your-system>
+   ```
+   The script writes two prompts to `systems/<your-system>/prompts/`.
+5. **Run the search.** Choose one:
+   - *Any AI assistant with web search:* open `search_prompt.md`, paste the part below the line into the assistant, and save its two tables as `source_map.csv` and `landings_sources.csv` in your system folder.
+   - *Claude Code:* open the project folder and ask it to follow `search_prompt_claude_code.md`. It runs several searches at once, has a separate checker confirm each quote, and saves the tables for you.
+6. **Check the result.**
+   ```
+   Rscript R/05_check_source_map.R systems/<your-system>
+   ```
+   The console prints the number of groups in each tier, the groups with no source, and the groups the search missed. `source_map_check.csv` lists the rows to open and read yourself.
+
+Everything under `systems/` stays on your computer: git ignores it, because landings data are often confidential.
+
+## Worked example
+
+`examples/buzzards-bay/` holds a complete run for a 75-group model: the inputs, both prompts, a 143-row source map, the offices that hold the data, and the check files. Start with its [README](examples/buzzards-bay/README.md). To confirm your installation works, run steps 4 and 6 on `examples/buzzards-bay`; step 6 should report 34 groups in tier A, 21 in B, 7 in C and 13 in D.
+
+## What is in this repository
+| Path | What it holds |
+|---|---|
+| `R/00_write_search_prompt.R` | Writes the search prompts from your inputs (any system) |
+| `R/05_check_source_map.R` | Checks the source map the search returned (any system) |
+| `R/01_study_areas.R` to `R/04_draft_emails.R`, `R/templates/`, `python/` | The Buzzards Bay working pipeline: area scaling for landings, biomass calculations with every step written out, a status page, and draft data requests. These scripts need data that are not in the repository and are being generalized. |
+| `template/` | Blank inputs to copy for a new system |
+| `examples/buzzards-bay/` | The worked example |
+
+## Units
+- Biomass: g/m2 wet weight, numerically equal to t/km2, the unit Ecopath uses.
+- Landings: g/m2 per year (equal to t/km2 per year).
+
+## Limits
+- The search only reads public web pages. Data behind a login, in unpublished reports, or held by a person will not be found.
+- Some agency websites block automated readers. The search marks those sources NOT OPENED, and the checker lists them for you to open in a browser.
+- An AI assistant can paraphrase a page while presenting the text as a quote. Check quotes against the source before you rely on them.
+- A tier D result means the search found nothing, not that no data exist. Local experts often know of data sets that are not online.
+- The checker confirms that each row has the required evidence. It does not confirm that the evidence is correct; a person must open the source.
+- When you request data, write to the office named on its public page, and follow the data provider's confidentiality rules.
+
+## Suggest a change or tell us what you need
+
+SPELL-B is new, and it will improve fastest with input from people building real models. Suggestions, problems and requests are all welcome, for example:
+
+- a group or data type for which the search did poorly;
+- a monitoring program, survey or landings database the search should know about;
+- a step in the instructions that was unclear;
+- a feature your model needs, such as another unit or another region's reporting areas.
+
+To send one, open an issue: <https://github.com/LewisLab-URI/spell-b/issues/new>. An issue is a short public note attached to this repository; you need a free GitHub account, and no coding is involved. Please say which system you are modeling and what you expected to happen. Do not paste confidential landings data into an issue.
+
+If you would like to change the code or the prompts yourself, pull requests are welcome too.
+
+## Citing
+Please cite SPELL-B using `CITATION.cff` (the "Cite this repository" button on GitHub), and cite SPELL for the companion tool:
+
+Spillias, S., Fulton, E. A., Boschetti, F., Bulman, C., Strzelecki, J., & Trebilco, R. (2026). AI-driven knowledge synthesis for food web parameterisation. *Environmental Modelling & Software*, 197, 106865. <https://doi.org/10.1016/j.envsoft.2026.106865>
+
+## License and contact
+MIT License (see `LICENSE`). Developed by Kristy A. Lewis, Graduate School of Oceanography, University of Rhode Island. For questions, see the section on suggesting a change above.
